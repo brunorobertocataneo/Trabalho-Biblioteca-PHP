@@ -54,6 +54,13 @@ $casos = [
         esperarExcecao(\LogicException::class, static fn () => $livro->atribuirId(11));
         verificar($livro->id() === 10, 'O ID não deve mudar depois de atribuído.');
     },
+    'Alteração de título inválida preserva estado' => static function (): void {
+        $livro = new Livro('Original');
+        esperarExcecao(\InvalidArgumentException::class, static fn () => $livro->alterarTitulo('   '));
+        verificar($livro->titulo() === 'Original', 'Título anterior deve ser preservado.');
+        $livro->alterarTitulo('  Novo título  ');
+        verificar($livro->titulo() === 'Novo título', 'Novo título deve ser normalizado.');
+    },
     'Associação sem autor duplicado' => static function (): void {
         $livro = new Livro('Livro com autores');
         $autorA = new Autor('Autora A', 'Brasil');
